@@ -11,7 +11,7 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
-Python 使用原来的 pygame 依赖。若当前解释器没有对应的安装包，可另建兼容环境。网页和下方流程测试都不需要安装 pygame。
+Python 版依赖 pygame-ce（兼容 Python 3.14，代码中仍 import pygame）。网页和下方流程测试都不需要安装 pygame。
 
 ## 玩法与实现
 
@@ -30,4 +30,4 @@ python -B -m unittest discover -s tests -v
 node tests/test_web.cjs
 ```
 
-结果和测试边界见 tests/regression-v4.md。本包为 V4 代码与合并版材料（PPT、设计文档、台词已按 V4 规则改齐）；已签字的 test-record.docx 为原 20 条记录，与 V4 自动化测试分开报告。GitHub 仓库（https://github.com/MrNazar-096/gem-match）已同步更新至 V4。versions/v1 和 versions/v2 原样保留，当前运行入口不在其中。
+结果和测试边界见 tests/regression-v4.md。本包为 V4 代码与合并版材料（PPT、设计文档已按 V4 规则改齐）；已签字的 test-record.docx 为原 20 条记录，与 V4 自动化测试分开报告。GitHub 仓库（https://github.com/MrNazar-096/gem-match）已同步更新至 V4。versions/v1 和 versions/v2 原样保留，当前运行入口不在其中。
