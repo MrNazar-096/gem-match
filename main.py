@@ -2,7 +2,7 @@
 
 运行：pip install pygame 后执行 python main.py
 玩法：点击一颗宝石，再点击相邻宝石交换；三连及以上消除得分，
-30 步内达到目标分 3000 分获胜。R 键重开。
+走完 30 步并完成最后一轮连锁后，累计至少 3000 分获胜。R 键重开。
 """
 import pygame
 import board as B
@@ -47,7 +47,7 @@ def main():
                 running = False
             elif event.type == pygame.KEYDOWN and event.key == pygame.K_r:
                 board, selected, score, moves, message = B.new_board(), None, 0, MAX_MOVES, ""
-            elif event.type == pygame.MOUSEBUTTONDOWN and moves > 0 and score < TARGET:
+            elif event.type == pygame.MOUSEBUTTONDOWN and moves > 0:
                 x, y = event.pos
                 if y < TOP:
                     continue
@@ -63,16 +63,19 @@ def main():
                         gained = sum(B.score_for(len(m), i + 1) for i, m in enumerate(history))
                         score += gained
                         message = f"消除 {total} 颗，级联 {rounds} 轮，+{gained} 分"
-                        if not B.has_move(board):
-                            board = B.new_board()
-                            message = "无可消除步，棋盘已刷新"
+                        # 还有下一步时才需要可玩的棋盘。洗牌不重置分数和步数。
+                        if moves > 0 and not B.has_move(board):
+                            board = B.shuffle_board(board)
+                            message = "无可消除步，已自动洗牌"
                     else:
                         message = "交换无效：未形成三连"
                     selected = None
-        if score >= TARGET:
-            message = "恭喜获胜！按 R 再来一局"
-        elif moves <= 0:
-            message = "步数用完，未达目标。按 R 重开"
+        # 达标后还能继续得分，最后一步的所有连锁都计入总分。
+        if moves <= 0:
+            if score >= TARGET:
+                message = "恭喜获胜！按 R 再来一局"
+            else:
+                message = "步数用完，未达目标。按 R 重开"
         clock.tick(30)
     pygame.quit()
 

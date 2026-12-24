@@ -121,3 +121,16 @@ def has_move(board):
 def score_for(eliminated, cascade_round):
     """计分：每颗 20 分，级联轮次倍增（第 n 轮 ×n），与网页最终版一致。"""
     return eliminated * 20 * cascade_round
+
+
+def shuffle_board(board, rng=random):
+    """死局时打乱原来的 64 颗宝石，返回新棋盘，不改动传入的棋盘。"""
+    gems = [gem for row in board for gem in row]
+    for _ in range(60):
+        rng.shuffle(gems)
+        candidate = [gems[i:i + COLS] for i in range(0, len(gems), COLS)]
+        # 先排除现成三连，再试探能否通过下一次交换形成三连。
+        if not find_matches(candidate) and has_move(candidate):
+            return candidate
+    # 60 次重排均未通过双重校验，重新生成，颜色数量可能改变。
+    return new_board(rng)
