@@ -1,0 +1,5 @@
+Game/
+.vs/
+obj/
+*.user
+*.pdb

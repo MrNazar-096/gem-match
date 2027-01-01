@@ -1,33 +1,37 @@
-# 宝石消消乐 V4.0
+﻿# 宝石消消乐 · C++ V5.0
 
-解压整个文件夹后，双击 web/index.html 即可演示。网页内含逻辑、图形与音效，不依赖 Python 或外部素材。演示请用本包内的文件，之前的在线分享页不会随本地更新。
+北京交通大学《数据结构综合实训》小组项目
 
-## Python 版
+代码仓库  https://github.com/MrNazar-096/gem-match
 
-在本 README 所在的 source 目录打开终端。推荐使用 Python 3.12 和独立虚拟环境。
+## 启动游戏
 
-```sh
-python -m pip install -r requirements.txt
-python main.py
-```
+完整交付包请先解压，再双击 Game/GemMatch.exe。Windows 10 或 11 的 x64 桌面环境可运行，程序采用静态 C++ 运行库。宝石和动画由 GDI+ 绘制，短提示音由程序合成。无需联网或安装外部资源包。
 
-Python 版依赖 pygame-ce（兼容 Python 3.14，代码中仍 import pygame）。网页和下方流程测试都不需要安装 pygame。
+- 单击一颗宝石，再单击相邻宝石，或沿行、列拖动。再次点击已选宝石可取消选择。
+- H 键或“提示”高亮一对可消除的相邻宝石。R 键或“重新开始”重置棋盘。
+- “音效”按钮开关提示音。播放消除动画期间请等待本回合结束。
+- 每步仅扣一次。连锁每轮得分为 20 × 本轮消除数 × 轮次。30 步结束后总分至少 3000 分获胜。
+- 无路时自动重排，分数与剩余步数不变。
 
-## 玩法与实现
+## 从源码编译
 
-- 8×8 棋盘，六种宝石。点击两个上下左右相邻的格子，网页版也能滑动。三颗及以上同色连成直线即可消除。无效交换恢复原位，不扣步。
-- 有效交换扣一步，每轮得分为去重格数 × 20 × 轮次。轮次从 1 开始。第 30 步所有连锁结束后才按总分结算，达到 3000 分获胜。提前达标仍可继续操作。R 键重开，网页版也有按钮。
-- 仍有步数却找不到有效交换时，最多重排原有颜色 60 次，仍无解时重新生成。只换棋盘，保留分数和剩余步数。最后一步不洗牌。
-- board.py 管棋盘和算法，main.py 管事件和计分。Python 使用 deque，网页使用数组队列，每一项代表一轮匹配。connected_gems 是 Python 的辅助 BFS 函数。
-- 网页独立运行。最高连锁、滑动、提示、特效和音效是网页功能。结算动画期间请等待本次操作结束后再重开。
+打开 Source/GemMatch.sln。需要 Visual Studio 的“使用 C++ 的桌面开发”工作负载及 Windows SDK。使用 Release、x64 配置，选择“生成解决方案”。本机验证使用 Visual Studio 18、MSVC 14.51、Windows SDK 10.0.26100.0。工程为 Visual Studio 2022 配置了 v143 工具集分支。
+两个项目均使用 C++17。GemMatch 为游戏，Tests 为独立控制台测试程序。生成目录为与 Source 同级的 Game。仅含源代码的仓库副本需先生成两个项目。
 
-## 复测
+在 x64 Native Tools 命令提示符中，从项目根目录也可执行
 
-在 source 目录分别执行以下命令。Python 测试使用标准库，网页逻辑测试使用 Node.js 内置模块。
+    msbuild Source\GemMatch.sln /p:Configuration=Release /p:Platform=x64
 
-```sh
-python -B -m unittest discover -s tests -v
-node tests/test_web.cjs
-```
+## 验证与复盘
 
-结果和测试边界见 tests/regression-v4.md。本包为 V4 代码与合并版材料（PPT、设计文档已按 V4 规则改齐）；已签字的 test-record.docx 为原 20 条记录，与 V4 自动化测试分开报告。GitHub 仓库（https://github.com/MrNazar-096/gem-match）已同步更新至 V4。versions/v1 和 versions/v2 原样保留，当前运行入口不在其中。
+在项目根目录打开 PowerShell 运行
+
+    .\Game\Tests.exe
+    .\Game\GemMatch.exe --replay | Out-Null
+
+正常输出以 TOTAL 17 PASS 结束。第二条命令在当前可写目录输出 start.png、first.png、second.png、win.png、loss.png、hint.png，同名图片会被覆盖。建议在独立目录中生成复盘图。该模式使用固定数据且静音，不打开交互窗口。
+
+## 模块
+
+Game.h 定义棋盘、手写容器和回合记录。Game.cpp 实现匹配、查路、补位和洗牌。GameController.cpp 管理回合与得分。GameView.cpp 提供界面和复盘入口。Fixture.h 和 Tests.cpp 提供固定输入及自动化验证。
